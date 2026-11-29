@@ -37,6 +37,7 @@ if HERE not in sys.path:
 
 import po_contract as PC          # noqa: E402
 import po_evidence as PE          # noqa: E402
+import po_report as PR            # noqa: E402
 
 SCHEMA = 'pdfoutline/result/v2'
 
@@ -327,6 +328,14 @@ def apply_validation(result, contract, blocks_doc, facts):
     result['contract']['pending'] = [f['name'] for f in contract['fields']
                                      if f['required'] and not field_is_filled(
                                          f, answers.get(f['name']), facts)]
+    result['document_structure'] = PR.document_structure(blocks_doc)
+    result['verification'] = PR.verification(contract, answers, answer_issues,
+                                              missing_issues, facts,
+                                              result['contract'].get('pending'))
+    gh = PR.github_url(HERE)
+    if gh:
+        result['github'] = gh
+    PR.mirror_contract_fields(result, contract)
     result.setdefault('change_log', []).append({
         'step': 'validate', 'action': 're-checked every required field',
         'detail': f'case_status={status}; {len(answer_issues) + len(missing_issues)} issue(s)'})

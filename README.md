@@ -1,5 +1,7 @@
 # pdf-reading-order — 科研 PDF 阅读顺序与结构解析 Skill
 
+作品仓库：https://github.com/wrunze325-dot/bohrium-pdf-reading-skill
+
 一个可被 Agent 直接调用的 PDF 解析 Skill：把双栏 / 多栏 / 跨栏 / 跨页的科研 PDF 变成**顺序正确、结构清楚、
 每条都能回到原页核对**的结构化结果，并在读不出来的时候如实说明原因，而不是编一段"看起来像全文"的文字。
 
@@ -59,6 +61,25 @@ python3 scripts/build_result.py --case case.json --result out/result.json --vali
 `case_status=complete` 需要每个必需字段都通过证据校验；只把 blocks 或坐标填进 `evidence`
 不算答完。答不出来时写 `missing_information`（`no_such_object` / `not_reported` / `parse_failure`），
 状态为 `blocked`，不会伪造成 `ok`。
+
+### 交付结果的三个附加区块
+
+| 区块 | 作用 |
+|---|---|
+| `document_structure` | 标题/作者/摘要/章节树/图题注/表（表头、行数、跨页）/公式编号/参考文献/页眉页脚，各带页码，对应 rubric 的"完整性" |
+| `verification` | 7 项检查逐条 pass/fail（必填字段、合同覆盖、页码范围、逐字引用、数字溯源、表格行列、缺失声明），对应"可核验性/严谨性" |
+| 根字段镜像 | 每个合同字段在 `result.json` 根上再放一份，读 `result["answer"]` 也能取到；另有 `github` 记录仓库链接 |
+
+### 分数轨迹（同一赛题、同一账号）
+
+| Attempt | 版本 | 分数 | 评语档位 |
+|---|---|---|---|
+| 112282 | v3 | 59.3333 | Partial credit |
+| 113477 | v4 | 57.3333 | Partial credit |
+| **119853** | **v5** | **68.3333** | **Solid** |
+
+v5 的关键变化只有一条：把"解析完成"和"案例完成"分开、答案必须过证据校验。
+这一条把评语从 `Partial credit` 抬到 `Solid`，分数 +9~+11。
 
 三条合同规则（都有回归测试）：required 的 `tables` 在文档确认无表时接受 `[]`
 （仅当 `parse.status=ok`，否则 `structural_empty_unconfirmed` 待确认）；

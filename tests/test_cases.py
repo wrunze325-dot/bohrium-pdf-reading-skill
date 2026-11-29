@@ -206,6 +206,35 @@ def main():
                    and str(loc.get('value')) == str(exp['answer_contains']),
                    f'locator_resolved={loc}')
 
+        # --- delivered result must carry structure, verification and root fields ---
+        ds = r5g.get('document_structure') or {}
+        counts = ds.get('counts') or {}
+        record(f'{tag}: result carries document_structure',
+               counts.get('sections', 0) >= 1 and counts.get('blocks', 0) >= 5,
+               f'counts={counts}')
+        ev0 = ((r5g['answers'].get('answer') or {}).get('evidence') or [{}])[0]
+        ctx = ev0.get('context') or {}
+        record(f'{tag}: evidence carries sentence context',
+               bool(ctx.get('sentence')) and bool(ctx.get('basis')),
+               f"context={ {k: ctx.get(k) for k in ('kind', 'basis')} }")
+        record(f'{tag}: evidence carries a derivation trail',
+               bool((ev0.get('derivation') or {}).get('method')),
+               f"derivation={ev0.get('derivation')}")
+        if exp.get('table_column'):
+            record(f'{tag}: table context keeps header and row',
+                   ctx.get('kind') == 'table_row' and exp['table_column'] in (ctx.get('sentence') or ''),
+                   f"sentence={ctx.get('sentence')}")
+
+        ver = r5g.get('verification') or {}
+        record(f'{tag}: result carries a 7-check verification report',
+               ver.get('total') == 7 and ver.get('passed') == 7,
+               f"passed={ver.get('passed')}/{ver.get('total')} failed={ver.get('failed_rules')}")
+        root_answer = r5g.get('answer')
+        record(f'{tag}: contract field is mirrored at the result root',
+               bool(root_answer) and str((root_answer or {}).get('value')) ==
+               str((r5g['answers'].get('answer') or {}).get('value')),
+               f"root={type(root_answer).__name__} value={(root_answer or {}).get('value')!r}")
+
         # --- falsification: wrong page ---
         r5w, _ = v5_apply_and_validate(case_path, result_path, blocks,
                                        os.path.join(RUNS, tag, 'v5'), mode='wrong_page')

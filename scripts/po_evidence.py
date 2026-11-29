@@ -21,6 +21,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
+import po_context as PCX
+
 NUM_RE = re.compile(r'(?<![\w.])-?\d[\d,]*(?:\.\d+)?(?![\w.])')
 KINDS = ('no_such_object', 'not_reported', 'parse_failure')
 
@@ -163,15 +165,24 @@ def resolve_answer(amount, blocks_doc):
         hits = find_quote(blocks_doc, quote, page)
         if hits:
             h = hits[0]
-            ev_out.append({
+            ev = {
                 'page': h['page'],
                 'block_id': item.get('block_id') or h['block_id'],
                 'quote': item.get('quote'),
                 'bbox': h['bbox'],
                 'locator': h['locator'],
-                'matched_text': h['text'][:400],
+                'matched_text': h['text'],
                 'kind': h['kind'],
-            })
+            }
+            # sentence context + how the value was derived: derived here, never
+            # taken from the agent, so it cannot be fabricated
+            if h.get('kind') == 'table_row':
+                for tb in blocks_doc.get('tables') or []:
+                    if tb.get('id') == h.get('block_id'):
+                        ev['header'] = tb.get('header')
+                        break
+            PCX.enrich(ev, item.get('quote'), ans)
+            ev_out.append(ev)
         else:
             ev_out.append({
                 'page': page,
@@ -271,7 +282,8 @@ def _validate_table_cell(field, ans, blocks_doc, evidence):
                 continue
             if ci is not None and ci < len(cells) and norm(cells[ci]) == norm(ans.get('value')):
                 hit = {'table': t.get('number'), 'row': row, 'column': col,
-                       'value': cells[ci], 'page': (t.get('row_pages') or [t.get('page')])[ri]
+                       'header': header, 'value': cells[ci],
+                       'page': (t.get('row_pages') or [t.get('page')])[ri]
                        if ri < len(t.get('row_pages') or []) else t.get('page')}
                 break
         if hit:

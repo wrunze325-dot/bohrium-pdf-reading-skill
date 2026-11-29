@@ -5,8 +5,10 @@ description: "把科研 PDF 解析成可复核的结构化内容并回答案例�
 
 # PDF 阅读顺序与结构解析（pdf-reading-order）
 
-把一份真实科研 PDF 变成"可以继续处理、并且能回到原文核对"的结构化结果，**并且把案例问题真正答完**。
-两个目标分开管理：解析完成 ≠ 案例完成。
+把一份真实科研 PDF 变成"可以继续处理、并且能回到原文核对"的结构化结果，**并把案例问题答完**。
+解析完成 ≠ 案例完成；状态只由校验决定。
+
+作品仓库（公开可访问）：https://github.com/wrunze325-dot/bohrium-pdf-reading-skill
 
 ## 1. 这个 Skill 解决什么
 
@@ -18,108 +20,116 @@ description: "把科研 PDF 解析成可复核的结构化内容并回答案例�
 | 公式 | 符号丢失、编号与上下标散落 | 公式文本 + 编号 + 上下标 + 希腊字母 |
 | 脚注 / 页眉页脚 | 混进正文 | 单独分类，不污染阅读顺序 |
 | 扫描页 | 输出空文本，看起来"没有内容" | 明确报告"无文字层"，尝试 OCR，失败则如实标注 |
-| 定位 | 无 | 每个块都有页码 + bbox + locator |
-| 案例问答 | 把全文丢给模型，答案无出处 | 答案必须携带 page + 原文引用，脚本逐项校验 |
+| 定位 | 无 | 每块 `page` + `bbox` + `locator`，答案另带逐字引用 |
+| 案例问答 | 全文丢给模型，答案无出处 | 答案必须过证据校验，脚本逐项判定 |
 
 ## 2. 依赖与调用
 
-**运行环境**：Python 3.9+。依赖按可用性自动降级：
+**运行环境**：Python 3.9+。依赖自动降级：
 
 | 依赖 | 用途 | 缺失时 |
 |---|---|---|
-| `pymupdf`（首选） | 字符级坐标、字体、绘图区 | 降级到 pdfplumber，再降级到 pypdf（几何变粗，会在结果里标注） |
-| `pdfplumber` | 表格行列与单元格 | 用几何切分做低置信度表格（confidence 0.5） |
-| `tesseract` / `pytesseract` / `rapidocr` / `easyocr` / `paddleocr` | 扫描页 OCR | 标记"无文字层 + 无 OCR 后端"，不猜内容 |
-
-**四步调用**（评测时 Skill 安装在 `/skills/weekly-skill`）：
+| `pymupdf`（首选） | 字符级坐标、字体、绘图区 | 降级 pdfplumber，再降级 pypdf（结果里标注降级） |
+| `pdfplumber` | 表格行列与单元格 | 几何切分做低置信度表格（confidence 0.5） |
+| `tesseract`/`pytesseract`/`rapidocr`/`easyocr`/`paddleocr` | 扫描页 OCR | 标"无文字层 + 无 OCR 后端"，不猜内容 |
 
 ```bash
 SKILL_DIR=/skills/weekly-skill; WORK=/app/work/parse; CASE=/input/case.json
 
-# 1) 解析 PDF -> blocks.json / document.md / summary.json / run.log
+# 1) 解析（只负责读文档）
 python3 "$SKILL_DIR/scripts/pdf_outline.py" --pdf /input/paper.pdf --out "$WORK"
 
-# 2) 生成结果骨架：解析产物自动填，需要判断的字段留空、状态为 incomplete
+# 2) 骨架：解析产物自动填，判断字段留空，case_status=incomplete
 python3 "$SKILL_DIR/scripts/build_result.py" --case "$CASE" \
     --blocks "$WORK/blocks.json" --markdown "$WORK/document.md" \
     --out /app/output/result.json
 
-# 3) 读原文，把答案写成 answers.json（每条都带 page + 原文引用），合并并校验
+# 3) 读原文作答（answers.json 里每条带 page + 逐字 quote），合并并校验
 python3 "$SKILL_DIR/scripts/build_result.py" --case "$CASE" \
     --result /app/output/result.json --apply-answers answers.json
 
-# 4) 任何手改之后重新校验（不通过时退出码 2）
+# 4) 手改后重新校验（不通过退出码 2）
 python3 "$SKILL_DIR/scripts/build_result.py" --case "$CASE" \
     --result /app/output/result.json --validate
 ```
 
-需要看文档事实（页数、表格数、可检索词）时：`--blocks ... --facts`。
+需要文档事实（页数、表格数、可检索词）时加 `--facts`。
 
 ## 3. 输出结构
 
-`blocks.json`（`schema: pdfoutline/blocks/v1`）：`source`、`layout`、`blocks[]`（`type/page/bbox/
-column/locator/text/rich_text/scripts`，表格带 `header/rows/row_pages/header_page`，公式带
-`formula_number/greek/symbols`）、`tables/formulas/figures`、`uncertainties`、`status`。
+`blocks.json`：`source` / `layout` / `blocks[]`（`type/page/bbox/column/locator/text/rich_text/scripts`，
+表格带 `header/rows/row_pages/header_page`，公式带 `formula_number/greek/symbols`）/`tables`/`formulas`/
+`figures`/`uncertainties`/`status`。
 
 `result.json`（`schema: pdfoutline/result/v2`）：
 
 | 字段 | 含义 |
 |---|---|
-| `parse.status` | **文档能否解析**：`ok` / `partial` / `failed` |
-| `case_status`（同时写 `status`） | **案例是否答完**：`complete` / `incomplete` / `blocked` / `failed` |
-| `answers` | 每个合同字段一项。结构字段来自解析；判断字段是 agent 的答案，含 `value/unit/type/evidence/locator` |
-| `missing_information` | 答不出来时的说明，`kind` ∈ `no_such_object` / `not_reported` / `parse_failure`，并记录检查过程 |
-| `contract` | 从 case 读到的字段清单：`role`（structural/judgement）、是否必需、当前是否已填；`warnings` 记录读不懂的声明，`coverage_complete` 表示合同是否被完整理解 |
-| `answer_issues` / `validation` | 校验发现的问题与结论 |
-| `change_log` | 解析、骨架、作答、校验各步的记录 |
+| `parse.status` | 文档能否解析：`ok`/`partial`/`failed` |
+| `case_status`（= `status`） | 案例是否答完：`complete`/`incomplete`/`blocked`/`failed` |
+| `answers` | 每个合同字段一项；判断字段含 `value/unit/type/evidence/locator`；每条 `evidence` 另带 `context`（所在句与前后句，表格为表头+命中行）与 `derivation`（值怎么得到的） |
+| 顶层同名字段 | 每个合同字段在根上再镜像一份，读 `result["answer"]` 也能取到 |
+| `document_structure` | 标题 / 作者 / 摘要 / 章节树 / 图题注 / 表（表头、行数、跨页）/ 公式编号 / 参考文献 / 页眉页脚，各带页码 |
+| `verification` | 7 项检查的通过情况（必填字段、合同覆盖、页码范围、逐字引用、数字溯源、表格行列、缺失声明） |
+| `missing_information` | 答不出来时：`no_such_object` / `not_reported` / `parse_failure` + 检查记录 |
+| `contract` | 读到的字段清单（structural/judgement）、是否需要、`warnings`、`coverage_complete` |
+| `github` | 若 `GITHUB_URL.txt` 在 Skill 目录，写入仓库链接 |
+| `change_log` | 解析、骨架、作答、校验各步记录 |
 
-`case_status=complete` 的条件：所有**必需**字段都有值，且每个判断字段都通过证据校验。
-只把 blocks 或坐标塞进 `evidence` 字段**不算答完**——`evidence` 由已校验的答案派生。
+## 4. 工作流（按顺序，别跳步）
 
-## 4. 证据规则（脚本强制）
+1. **读合同**：`/input/case.json` 的 `output_contract` 逐条读，记下每个字段名、类型、是否必填。
+   `properties` 给类型与描述，`required` 给必填性；读不懂的声明会让 `coverage_complete=false`。
+2. **解析一次**：`pdf_outline.py` 跑一次即可；大文档先 `--max-pages`，别重复解析。
+3. **建骨架**：`build_result.py --blocks …`，先落盘可用结果，`case_status=incomplete`。
+4. **作答**：对每个 judgement 字段写 `{value, unit, evidence:[{page, quote}], locator?}`。
+   表格题必须给 `table/row/column`；答不出来写 `missing_information`，不要猜。
+   脚本会在每条证据上补两个**推导出来**（不是模型自述）的字段：
+   `context` = 引用所在句 + 前后句（表格题为"表头 + 命中行"），`derivation` = 这个值怎么得到的
+   （表格给 table/row/column/命中行文本，正文给 block 与页码）。
+5. **合并 + 校验**：`--apply-answers`，看 `verification` 的 7 项与 `answer_issues`。
+6. **过不了的字段逐个修**：改答案或补证据，再 `--validate`；只有全过才是 `complete`。
 
-1. 每条答案必须带 `evidence: [{page, quote}]`；`quote` 必须在该页**逐字出现**（脚本会去 blocks/表格里找，
-   找到后自动补 `block_id` 与 `bbox`）。
-2. `page` 必须在 `1..总页数`；引用页码不等于文档页数，写错会被判 `page_out_of_range` 或 `quote_not_found`。
-3. 答案里出现的每个数字，都必须出现在某条证据引用里，否则 `number_not_in_evidence`。
-4. 表格单元格答案要写 `locator.table / row / column`，脚本会核对表头、行、列与值是否一致
-   （`table_cell_row_column`、`table_cell_mismatch`、`table_cell_page_mismatch`）。
-5. 答不出来时不能留空：写 `missing_information`，`no_such_object` 要记录 `checked.tables`，
-   `not_reported` 要记录检索词及命中数（必须为 0），`parse_failure` 只在解析确实失败时用。
-6. 合同字段按语义处理：`text/blocks/tables/...` 是解析产物；`answer/evidence/page/citation/...`
-   一律视为需要作答的字段，**不会因为字段名里有 page/table 就把页数或表数填进去**。
-7. 空集合是答案，不是缺失：structural 字段（如 `tables`）在 `parse.status=ok` 时返回 `[]`
-   表示"文档确认没有这类对象"，算已填；若解析是 `partial`，同样的 `[]` 会判为待确认
-   （`structural_empty_unconfirmed`），因为"没有表"不能建立在我们没读清的文档上。
-8. 合同形状：`properties` + `required` 同时出现时合并处理——`properties` 给字段、类型与描述，
-   `required` 给必填性，未被点名的字段是可选的。**任何读不懂的字段声明都会记进
-   `contract.warnings` 并触发 `contract_unrecognized_field`，案例永远不能变成 `complete`**，
-   避免"漏掉一个字段 → 少问一个问题 → 却被判完成"。
+**预算**：900 秒 / 64 次请求。解析一次 + 一次骨架 + 一次合并 + 至多两轮修答案；
+不要反复读整份 PDF——答案从 `parsed.blocks` 里取，证据用 `locator` 回到原页。
 
-## 5. 边界与异常
+## 5. Validation（提交前逐项确认）
 
-- **没有文字层**：`uncertainties` 出现 `no_text_layer`；OCR 可用时加 `ocr_used`，不可用加 `ocr_unavailable`，
-  该页不产出猜写文字。
-- **乱码字体**（缺 ToUnicode）：保留原样并报 `garbled_text`。
-- **表格无结构**：低置信度表格 `confidence: 0.5`；行列不全报 `table_structure_uncertain`。
-  结构不可用时，表格类问题会被校验拒绝（`table_cell_mismatch`），案例保持 `incomplete`。
-- **编号冲突**（两个 `Table 1`）：报 `caption_conflict`。
-- **加密 PDF**：非零退出，`run.log` 写明原因；应报告"无法读取"。
-- **超长文档**：`--max-pages N` 先读前 N 页出可用结果，再全量跑。
-- **性能**：3 页双栏约 0.3 s；100 页一般 < 20 s（不含 OCR）。
+| 检查 | 通过条件 |
+|---|---|
+| `required_fields` | 所有必填字段都有值（`contract.pending` 为空） |
+| `contract_coverage` | `contract.warnings` 为空，字段没有被丢弃 |
+| `evidence_pages` | 每条引用的 `page` 在 `1..总页数` |
+| `quotes_verbatim` | 每条 `quote` 在引用页逐字出现（脚本回查 blocks/表格） |
+| `numbers_supported` | 答案里每个数字都能在证据引用里找到 |
+| `table_cells` | 表格答案的 table/row/column 存在且与值一致 |
+| `missing_information` | "没有/未报告"类声明带有检查记录（`checked.tables`、`checked.queries`） |
 
-## 6. 已知限制（如实说明）
+`verification.passed` 等于 7 且 `case_status=complete` 才算交付完成。
 
-- 阅读顺序基于"栏间空白通道 + 跨栏分带"，正文绕图、三栏中夹通栏图、竖排等极端版式会退化。
-- 表格依赖可检测线框或稳定列距；**表头旋转、单元格内换行、跨页且无表号的表**可能被切碎。
-  本地实测 arXiv 2010.11929（ViT）的 Table 1 就属于这一类：结构不可用，系统拒绝作答而不是编数。
-- 公式只做结构保真，不做数学语义或 LaTeX 转换。
+## 6. Failure modes（症状 → 动作）
+
+| 症状 | 动作 |
+|---|---|
+| 某页无文字层 | 报 `no_text_layer`；有 OCR 后端则 `ocr_used` 并降置信度，没有就 `ocr_unavailable`，**不补写** |
+| 字体缺 ToUnicode、文字乱码 | 保留原样 + `garbled_text`，不要"修复"成看起来合理的内容 |
+| 表格被切碎/无线框 | 保留低置信度结构 + `table_structure_uncertain`；表格题拒绝作答（`table_cell_mismatch`），案例停在 `incomplete` |
+| 同一编号出现两次 | 报 `caption_conflict` 并给首次出现的位置 |
+| 加密 PDF | 非零退出，`run.log` 写明；报告"无法读取"而不是空结果 |
+| 字段读不懂 | `contract.warnings` + `contract_unrecognized_field`，**永远不能 complete** |
+| 引用页码写成总页数 | `page_out_of_range` / `quote_not_found`，回到原文找正确页 |
+| 文档确实没有表格 | `tables: []`（仅 `parse.status=ok` 时算已填），否则 `structural_empty_unconfirmed` |
+
+## 7. 边界与已知限制
+
+- 阅读顺序基于"栏间空白通道 + 跨栏分带"；正文绕图、三栏夹通栏图、竖排会退化。
+- 表格依赖可检测线框或稳定列距；表头旋转、单元格内换行、无表号跨页表会被切碎
+  （arXiv 2010.11929 的 Table 1 就是这类），此时校验会拒绝表格作答而不是编数。
+- 公式只做结构保真（文本/编号/上下标/希腊字母），不做数学语义或 LaTeX 转换。
 - 图表只定位（caption + 图框 bbox），不识别图形内容。
 - 无文字层且无 OCR 后端时，该页内容不进结果。
 
-## 7. 最小示例（示例数据，不是正式案例结果）
-
-`examples/case.example.json` 问的是表 1 里某行的准确率；`examples/answers.example.json` 是 agent 的作答。
+## 8. 最小示例（示例数据，不是正式案例结果）
 
 ```bash
 python3 tests/make_fixtures.py                      # 生成示例 PDF（需要 reportlab）
@@ -130,18 +140,17 @@ python3 scripts/build_result.py --case examples/case.example.json \
     --result /tmp/ex/result.json --apply-answers examples/answers.example.json --validate
 ```
 
-- `examples/example_result.incomplete.json`：只解析完、还没作答，`status=incomplete`
-- `examples/example_result.json`：作答并校验后，`status=complete`，答案 `0.98`，证据 `page 2`，
-  行列 `Two-column + skill` / `Order acc.`
+- `examples/example_result.incomplete.json`：只解析完，`status=incomplete`，`verification` 里能看到待办
+- `examples/example_result.json`：`status=complete`，`answer=0.98`，证据 `page 2`，
+  行列 `Two-column + skill` / `Order acc.`，`document_structure` 与 `verification` 齐全
 
-## 8. 自查
+## 9. 自查
 
 ```bash
-python3 tests/make_fixtures.py      # 重建合成样本（含真值 truth.json）
-python3 tests/selftest.py           # 解析层：基线 vs Skill（阅读顺序、表格、公式、证据）
-python3 tests/test_cases.py         # 交付层：三个案例的 v4/v5 对照 + 反例（错页/编数/缺行列）
-python3 tests/reproduce_bug.py      # 复现 v4 的"status=ok 但答案为空"缺陷
+python3 tests/make_fixtures.py      # 合成样本 + 真值
+python3 tests/selftest.py           # 解析层：基线 vs Skill
+python3 tests/test_cases.py         # 交付层：6 个案例的 v4/v5 对照 + 反例
+python3 tests/reproduce_bug.py      # 状态缺陷回归
 ```
 
-`tests/v4_vs_v5_report.md` 是三例对照表（题目 / 预期 / v4 输出 / v5 输出 / 证据位置）。
 改解析逻辑先跑 `selftest.py`，改交付逻辑先跑 `test_cases.py`。

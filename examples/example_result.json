@@ -2,7 +2,7 @@
  "schema": "pdfoutline/result/v2",
  "case_id": "example-001",
  "task": "In Table 1, what order accuracy is reported for the 'Two-column + skill' layout? Give the value with its row and column.",
- "generated_at": "2026-11-27T19:55:21+08:00",
+ "generated_at": "2026-11-29T10:34:50+08:00",
  "parse": {
   "status": "ok",
   "pages": 2,
@@ -33,12 +33,12 @@
  "case_status": "complete",
  "status": "complete",
  "source": {
-  "pdf": "C:\\Users\\Administrator\\arena\\pkg-v5\\tests\\fixtures\\two_column.pdf",
-  "sha256": "6ef6ed664576b58115b2bd20b5622664d51de336e48ca4eeb2ccb2c3e2a73aeb",
+  "pdf": "C:\\Users\\Administrator\\arena\\pkg-v6\\tests\\fixtures\\two_column.pdf",
+  "sha256": "94b89ee850d7738f3bc6aa5072dbad4617e7ec05f733cfa80719a9d2e6e35a18",
   "pages": 2
  },
  "answers": {
-  "text": "# two_column.pdf\n- pages: 2 (read 2), sha256 `6ef6ed664576b581…`\n- backend: pymupdf; status: **ok**\n- layout: 2 column(s), body ≈ 9.5 pt\n\n## Content in reading order\n\n### Page 1\n\n# Reading Order Recovery in Two-Column Scientific PDFs\n<!-- block p.1 p.1 col=full bbox=[56.0,60.4,457.8,75.4] -->\n*A. Author, B. Author (Institute of Document Engineering)*\n<!-- block p.1 p.1 col=L bbox=[56.0,84.6,292.6,94.1] -->\n> Abstract. We study how a layout-aware reader restores column order in two-column papers and keeps every sentence anchored to the page and block it came from.\n<!-- block p.1 p.1 col=full bbox=[56.0,105.4,370.1,113.9] -->\n\n## 1  Introduction\n<!-- block p.1 p.1 col=L bbox=[56.0,141.5,132.4,152.5] -->\n\nTwo-column papers set text in narrow columns, so one paragraph is split across two frames. A stream-order reader glues right onto left, and turns two sentences into one line.\n<!-- block p.1 p.1 col=L bbox=[56.0,158.6,255.0,168.1] -->\n\nThe damage is silent: every word is there.\n<!-- block p.1 p.1 col=L bbox=[56.0,204.6,231.8,214.1] -->\n\n## 2  Method\n<!-- block p.1 p.1 col=L bbox=[56.0,281.5,107.3,292.5] -->\n\nWe group characters into lines by baseline, then find vertical gutters from line spans. Lines that cross a gutter become separators. The rest are sorted column by column.\n<!-- block p.1 p.1 col=L bbox=[56.0,298.6,237.6,308.1] -->\n\n**Table 1: Spliced lines and order accuracy.**\n<!-- block p.1 p.1 col=L bbox=[56.0,353.8,205.0,361.8] -->\n\n| Layout | Spliced | Order acc. |\n|---|---|---|\n| Two-column (stream order) | 5 | 0.61 |\n| Two-column + skill | 0 | 0.98 |\n| Single column (control) | 1 | 0.55 |\n<sub>table pages [1, 2], table-1</sub>\n<!-- block p.1 p.1 col=L bbox=[56.0,368.0,290.0,396.0] -->\n\nGutter detection alone is not enough: a title, a caption or a wide table breaks the page into bands that must be ordered separately. We segment first, then order inside each band. Every block keeps its page and bounding box.\n<!-- block p.1 p.1 col=R bbox=[305.0,158.6,488.8,168.1] -->\n\n**Figure 1: Bands split by a spanning title.**\n<!-- block p.1 p.1 col=R bbox=[305.0,261.8,446.8,269.8] -->\n\nJournal of Layout Studies 3 (2026) 1-8\n<!-- block p.1 p.1 col=L bbox=[56.0,26.2,183.6,33.7] -->\n\n<small>1 Funded by the Layout Foundation. Correspondence: a.author@example.org</small>\n<!-- block p.1 p.1 col=L bbox=[56.0,740.2,314.6,747.7] -->\n\n1\n<!-- block p.1 p.1 col=R bbox=[295.5,795.0,300.5,804.0] -->\n\n### Page 2\n\n## 3  Results and Discussion\n<!-- block p.2 p.2 col=full bbox=[223.1,62.7,371.9,74.7] -->\n\n**Table 1 (continued)**\n<!-- block p.2 p.2 col=L bbox=[56.0,90.2,120.6,97.7] -->\n\nThe stream reader splices five lines here, which is the common word-processor failure. Band segmentation removes every splice. The remaining cost is one pass over the spans.\n<!-- block p.2 p.2 col=L bbox=[56.0,142.6,229.7,152.1] -->\n\nEvidence is a page number plus a bounding box, so a reviewer can check the sentence in place. Table rows keep the header of their first page. Formulas keep number and script structure.\n<!-- block p.2 p.2 col=R bbox=[305.0,142.6,510.4,152.1] -->\n\n```\nS = αx^{2} + βy_{−1}  (2)\n```\n<!-- block p.2 p.2 col=R bbox=[305.0,205.8,363.9,217.4] -->\n\nJournal of Layout Studies 3 (2026) 1-8\n<!-- block p.2 p.2 col=L bbox=[56.0,26.2,183.6,33.7] -->\n\n2\n<!-- block p.2 p.2 col=R bbox=[295.5,795.0,300.5,804.0] -->\n\n## Figures (located, not interpreted)\n- p.1 1 bbox=[305.0, 261.8, 446.8, 269.8] (confidence 0.6) Figure 1: Bands split by a spanning title.\n",
+  "text": "# two_column.pdf\n- pages: 2 (read 2), sha256 `94b89ee850d7738f…`\n- backend: pymupdf; status: **ok**\n- layout: 2 column(s), body ≈ 9.5 pt\n\n## Content in reading order\n\n### Page 1\n\n# Reading Order Recovery in Two-Column Scientific PDFs\n<!-- block p.1 p.1 col=full bbox=[56.0,60.4,457.8,75.4] -->\n*A. Author, B. Author (Institute of Document Engineering)*\n<!-- block p.1 p.1 col=L bbox=[56.0,84.6,292.6,94.1] -->\n> Abstract. We study how a layout-aware reader restores column order in two-column papers and keeps every sentence anchored to the page and block it came from.\n<!-- block p.1 p.1 col=full bbox=[56.0,105.4,370.1,113.9] -->\n\n## 1  Introduction\n<!-- block p.1 p.1 col=L bbox=[56.0,141.5,132.4,152.5] -->\n\nTwo-column papers set text in narrow columns, so one paragraph is split across two frames. A stream-order reader glues right onto left, and turns two sentences into one line.\n<!-- block p.1 p.1 col=L bbox=[56.0,158.6,255.0,168.1] -->\n\nThe damage is silent: every word is there.\n<!-- block p.1 p.1 col=L bbox=[56.0,204.6,231.8,214.1] -->\n\n## 2  Method\n<!-- block p.1 p.1 col=L bbox=[56.0,281.5,107.3,292.5] -->\n\nWe group characters into lines by baseline, then find vertical gutters from line spans. Lines that cross a gutter become separators. The rest are sorted column by column.\n<!-- block p.1 p.1 col=L bbox=[56.0,298.6,237.6,308.1] -->\n\n**Table 1: Spliced lines and order accuracy.**\n<!-- block p.1 p.1 col=L bbox=[56.0,353.8,205.0,361.8] -->\n\n| Layout | Spliced | Order acc. |\n|---|---|---|\n| Two-column (stream order) | 5 | 0.61 |\n| Two-column + skill | 0 | 0.98 |\n| Single column (control) | 1 | 0.55 |\n<sub>table pages [1, 2], table-1</sub>\n<!-- block p.1 p.1 col=L bbox=[56.0,368.0,290.0,396.0] -->\n\nGutter detection alone is not enough: a title, a caption or a wide table breaks the page into bands that must be ordered separately. We segment first, then order inside each band. Every block keeps its page and bounding box.\n<!-- block p.1 p.1 col=R bbox=[305.0,158.6,488.8,168.1] -->\n\n**Figure 1: Bands split by a spanning title.**\n<!-- block p.1 p.1 col=R bbox=[305.0,261.8,446.8,269.8] -->\n\nJournal of Layout Studies 3 (2026) 1-8\n<!-- block p.1 p.1 col=L bbox=[56.0,26.2,183.6,33.7] -->\n\n<small>1 Funded by the Layout Foundation. Correspondence: a.author@example.org</small>\n<!-- block p.1 p.1 col=L bbox=[56.0,740.2,314.6,747.7] -->\n\n1\n<!-- block p.1 p.1 col=R bbox=[295.5,795.0,300.5,804.0] -->\n\n### Page 2\n\n## 3  Results and Discussion\n<!-- block p.2 p.2 col=full bbox=[223.1,62.7,371.9,74.7] -->\n\n**Table 1 (continued)**\n<!-- block p.2 p.2 col=L bbox=[56.0,90.2,120.6,97.7] -->\n\nThe stream reader splices five lines here, which is the common word-processor failure. Band segmentation removes every splice. The remaining cost is one pass over the spans.\n<!-- block p.2 p.2 col=L bbox=[56.0,142.6,229.7,152.1] -->\n\nEvidence is a page number plus a bounding box, so a reviewer can check the sentence in place. Table rows keep the header of their first page. Formulas keep number and script structure.\n<!-- block p.2 p.2 col=R bbox=[305.0,142.6,510.4,152.1] -->\n\n```\nS = αx^{2} + βy_{−1}  (2)\n```\n<!-- block p.2 p.2 col=R bbox=[305.0,205.8,363.9,217.4] -->\n\nJournal of Layout Studies 3 (2026) 1-8\n<!-- block p.2 p.2 col=L bbox=[56.0,26.2,183.6,33.7] -->\n\n2\n<!-- block p.2 p.2 col=R bbox=[295.5,795.0,300.5,804.0] -->\n\n## Figures (located, not interpreted)\n- p.1 1 bbox=[305.0, 261.8, 446.8, 269.8] (confidence 0.6) Figure 1: Bands split by a spanning title.\n",
   "tables": null,
   "answer": {
    "value": "0.98",
@@ -57,7 +57,33 @@
      ],
      "locator": "p.1 col=L bbox=[56.0,368.0,290.0,396.0]",
      "matched_text": "Two-column + skill | 0 | 0.98",
-     "kind": "table_row"
+     "kind": "table_row",
+     "header": [
+      "Layout",
+      "Spliced",
+      "Order acc."
+     ],
+     "context": {
+      "kind": "table_row",
+      "basis": "header + matched row",
+      "header": [
+       "Layout",
+       "Spliced",
+       "Order acc."
+      ],
+      "sentence": "Layout | Spliced | Order acc.  ->  Two-column + skill | 0 | 0.98",
+      "before": null,
+      "after": null
+     },
+     "derivation": {
+      "method": "table_row_lookup",
+      "table": "table-1",
+      "row": "Two-column + skill",
+      "column": "Order acc.",
+      "row_text": "Two-column + skill | 0 | 0.98",
+      "block_id": "p1-b10",
+      "page": 2
+     }
     }
    ],
    "locator": {
@@ -70,6 +96,11 @@
     "table": "table-1",
     "row": "Two-column + skill",
     "column": "Order acc.",
+    "header": [
+     "Layout",
+     "Spliced",
+     "Order acc."
+    ],
     "value": "0.98",
     "page": 2
    }
@@ -160,10 +191,16 @@
   ],
   "warnings": [],
   "coverage_complete": true,
-  "pending": []
+  "pending": [],
+  "mirrored_at_root": [
+   "text",
+   "tables",
+   "answer",
+   "evidence"
+  ]
  },
  "parsed": {
-  "markdown": "# two_column.pdf\n- pages: 2 (read 2), sha256 `6ef6ed664576b581…`\n- backend: pymupdf; status: **ok**\n- layout: 2 column(s), body ≈ 9.5 pt\n\n## Content in reading order\n\n### Page 1\n\n# Reading Order Recovery in Two-Column Scientific PDFs\n<!-- block p.1 p.1 col=full bbox=[56.0,60.4,457.8,75.4] -->\n*A. Author, B. Author (Institute of Document Engineering)*\n<!-- block p.1 p.1 col=L bbox=[56.0,84.6,292.6,94.1] -->\n> Abstract. We study how a layout-aware reader restores column order in two-column papers and keeps every sentence anchored to the page and block it came from.\n<!-- block p.1 p.1 col=full bbox=[56.0,105.4,370.1,113.9] -->\n\n## 1  Introduction\n<!-- block p.1 p.1 col=L bbox=[56.0,141.5,132.4,152.5] -->\n\nTwo-column papers set text in narrow columns, so one paragraph is split across two frames. A stream-order reader glues right onto left, and turns two sentences into one line.\n<!-- block p.1 p.1 col=L bbox=[56.0,158.6,255.0,168.1] -->\n\nThe damage is silent: every word is there.\n<!-- block p.1 p.1 col=L bbox=[56.0,204.6,231.8,214.1] -->\n\n## 2  Method\n<!-- block p.1 p.1 col=L bbox=[56.0,281.5,107.3,292.5] -->\n\nWe group characters into lines by baseline, then find vertical gutters from line spans. Lines that cross a gutter become separators. The rest are sorted column by column.\n<!-- block p.1 p.1 col=L bbox=[56.0,298.6,237.6,308.1] -->\n\n**Table 1: Spliced lines and order accuracy.**\n<!-- block p.1 p.1 col=L bbox=[56.0,353.8,205.0,361.8] -->\n\n| Layout | Spliced | Order acc. |\n|---|---|---|\n| Two-column (stream order) | 5 | 0.61 |\n| Two-column + skill | 0 | 0.98 |\n| Single column (control) | 1 | 0.55 |\n<sub>table pages [1, 2], table-1</sub>\n<!-- block p.1 p.1 col=L bbox=[56.0,368.0,290.0,396.0] -->\n\nGutter detection alone is not enough: a title, a caption or a wide table breaks the page into bands that must be ordered separately. We segment first, then order inside each band. Every block keeps its page and bounding box.\n<!-- block p.1 p.1 col=R bbox=[305.0,158.6,488.8,168.1] -->\n\n**Figure 1: Bands split by a spanning title.**\n<!-- block p.1 p.1 col=R bbox=[305.0,261.8,446.8,269.8] -->\n\nJournal of Layout Studies 3 (2026) 1-8\n<!-- block p.1 p.1 col=L bbox=[56.0,26.2,183.6,33.7] -->\n\n<small>1 Funded by the Layout Foundation. Correspondence: a.author@example.org</small>\n<!-- block p.1 p.1 col=L bbox=[56.0,740.2,314.6,747.7] -->\n\n1\n<!-- block p.1 p.1 col=R bbox=[295.5,795.0,300.5,804.0] -->\n\n### Page 2\n\n## 3  Results and Discussion\n<!-- block p.2 p.2 col=full bbox=[223.1,62.7,371.9,74.7] -->\n\n**Table 1 (continued)**\n<!-- block p.2 p.2 col=L bbox=[56.0,90.2,120.6,97.7] -->\n\nThe stream reader splices five lines here, which is the common word-processor failure. Band segmentation removes every splice. The remaining cost is one pass over the spans.\n<!-- block p.2 p.2 col=L bbox=[56.0,142.6,229.7,152.1] -->\n\nEvidence is a page number plus a bounding box, so a reviewer can check the sentence in place. Table rows keep the header of their first page. Formulas keep number and script structure.\n<!-- block p.2 p.2 col=R bbox=[305.0,142.6,510.4,152.1] -->\n\n```\nS = αx^{2} + βy_{−1}  (2)\n```\n<!-- block p.2 p.2 col=R bbox=[305.0,205.8,363.9,217.4] -->\n\nJournal of Layout Studies 3 (2026) 1-8\n<!-- block p.2 p.2 col=L bbox=[56.0,26.2,183.6,33.7] -->\n\n2\n<!-- block p.2 p.2 col=R bbox=[295.5,795.0,300.5,804.0] -->\n\n## Figures (located, not interpreted)\n- p.1 1 bbox=[305.0, 261.8, 446.8, 269.8] (confidence 0.6) Figure 1: Bands split by a spanning title.\n",
+  "markdown": "# two_column.pdf\n- pages: 2 (read 2), sha256 `94b89ee850d7738f…`\n- backend: pymupdf; status: **ok**\n- layout: 2 column(s), body ≈ 9.5 pt\n\n## Content in reading order\n\n### Page 1\n\n# Reading Order Recovery in Two-Column Scientific PDFs\n<!-- block p.1 p.1 col=full bbox=[56.0,60.4,457.8,75.4] -->\n*A. Author, B. Author (Institute of Document Engineering)*\n<!-- block p.1 p.1 col=L bbox=[56.0,84.6,292.6,94.1] -->\n> Abstract. We study how a layout-aware reader restores column order in two-column papers and keeps every sentence anchored to the page and block it came from.\n<!-- block p.1 p.1 col=full bbox=[56.0,105.4,370.1,113.9] -->\n\n## 1  Introduction\n<!-- block p.1 p.1 col=L bbox=[56.0,141.5,132.4,152.5] -->\n\nTwo-column papers set text in narrow columns, so one paragraph is split across two frames. A stream-order reader glues right onto left, and turns two sentences into one line.\n<!-- block p.1 p.1 col=L bbox=[56.0,158.6,255.0,168.1] -->\n\nThe damage is silent: every word is there.\n<!-- block p.1 p.1 col=L bbox=[56.0,204.6,231.8,214.1] -->\n\n## 2  Method\n<!-- block p.1 p.1 col=L bbox=[56.0,281.5,107.3,292.5] -->\n\nWe group characters into lines by baseline, then find vertical gutters from line spans. Lines that cross a gutter become separators. The rest are sorted column by column.\n<!-- block p.1 p.1 col=L bbox=[56.0,298.6,237.6,308.1] -->\n\n**Table 1: Spliced lines and order accuracy.**\n<!-- block p.1 p.1 col=L bbox=[56.0,353.8,205.0,361.8] -->\n\n| Layout | Spliced | Order acc. |\n|---|---|---|\n| Two-column (stream order) | 5 | 0.61 |\n| Two-column + skill | 0 | 0.98 |\n| Single column (control) | 1 | 0.55 |\n<sub>table pages [1, 2], table-1</sub>\n<!-- block p.1 p.1 col=L bbox=[56.0,368.0,290.0,396.0] -->\n\nGutter detection alone is not enough: a title, a caption or a wide table breaks the page into bands that must be ordered separately. We segment first, then order inside each band. Every block keeps its page and bounding box.\n<!-- block p.1 p.1 col=R bbox=[305.0,158.6,488.8,168.1] -->\n\n**Figure 1: Bands split by a spanning title.**\n<!-- block p.1 p.1 col=R bbox=[305.0,261.8,446.8,269.8] -->\n\nJournal of Layout Studies 3 (2026) 1-8\n<!-- block p.1 p.1 col=L bbox=[56.0,26.2,183.6,33.7] -->\n\n<small>1 Funded by the Layout Foundation. Correspondence: a.author@example.org</small>\n<!-- block p.1 p.1 col=L bbox=[56.0,740.2,314.6,747.7] -->\n\n1\n<!-- block p.1 p.1 col=R bbox=[295.5,795.0,300.5,804.0] -->\n\n### Page 2\n\n## 3  Results and Discussion\n<!-- block p.2 p.2 col=full bbox=[223.1,62.7,371.9,74.7] -->\n\n**Table 1 (continued)**\n<!-- block p.2 p.2 col=L bbox=[56.0,90.2,120.6,97.7] -->\n\nThe stream reader splices five lines here, which is the common word-processor failure. Band segmentation removes every splice. The remaining cost is one pass over the spans.\n<!-- block p.2 p.2 col=L bbox=[56.0,142.6,229.7,152.1] -->\n\nEvidence is a page number plus a bounding box, so a reviewer can check the sentence in place. Table rows keep the header of their first page. Formulas keep number and script structure.\n<!-- block p.2 p.2 col=R bbox=[305.0,142.6,510.4,152.1] -->\n\n```\nS = αx^{2} + βy_{−1}  (2)\n```\n<!-- block p.2 p.2 col=R bbox=[305.0,205.8,363.9,217.4] -->\n\nJournal of Layout Studies 3 (2026) 1-8\n<!-- block p.2 p.2 col=L bbox=[56.0,26.2,183.6,33.7] -->\n\n2\n<!-- block p.2 p.2 col=R bbox=[295.5,795.0,300.5,804.0] -->\n\n## Figures (located, not interpreted)\n- p.1 1 bbox=[305.0, 261.8, 446.8, 269.8] (confidence 0.6) Figure 1: Bands split by a spanning title.\n",
   "blocks": [
    {
     "type": "title",
@@ -1351,7 +1388,7 @@
  "answer_issues": [],
  "missing_issues": [],
  "validation": {
-  "checked_at": "2026-11-27T19:55:21+08:00",
+  "checked_at": "2026-11-29T10:34:50+08:00",
   "passed": true,
   "issues": [],
   "rules": [
@@ -1393,6 +1430,230 @@
    "step": "validate",
    "action": "re-checked every required field",
    "detail": "case_status=complete; 0 issue(s)"
+  }
+ ],
+ "document_structure": {
+  "title": {
+   "text": "Reading Order Recovery in Two-Column Scientific PDFs",
+   "page": 1,
+   "block_id": "p1-b1"
+  },
+  "authors": [
+   {
+    "text": "A. Author, B. Author (Institute of Document Engineering)",
+    "page": 1,
+    "block_id": "p1-b2"
+   }
+  ],
+  "abstract": {
+   "text_prefix": "Abstract. We study how a layout-aware reader restores column order in two-column papers and keeps every sentence anchored to the page and block it came from.",
+   "page": 1,
+   "block_id": "p1-b3"
+  },
+  "sections": [
+   {
+    "heading": "1  Introduction",
+    "number": "1",
+    "level": 1,
+    "page": 1,
+    "block_id": "p1-b4"
+   },
+   {
+    "heading": "2  Method",
+    "number": "2",
+    "level": 1,
+    "page": 1,
+    "block_id": "p1-b7"
+   },
+   {
+    "heading": "3  Results and Discussion",
+    "number": "3",
+    "level": 1,
+    "page": 2,
+    "block_id": "p2-b1"
+   }
+  ],
+  "figures": [
+   {
+    "caption": "Figure 1: Bands split by a spanning title.",
+    "page": 1,
+    "block_id": "p1-b14",
+    "number": "1"
+   }
+  ],
+  "tables": [
+   {
+    "number": "table-1",
+    "caption_id": "p1-b9",
+    "header": [
+     "Layout",
+     "Spliced",
+     "Order acc."
+    ],
+    "rows": 3,
+    "columns": 3,
+    "pages": [
+     1,
+     2
+    ],
+    "header_page": 1
+   }
+  ],
+  "formulas": [
+   {
+    "number": "2",
+    "page": 2
+   }
+  ],
+  "references": {
+   "count": 0,
+   "pages": []
+  },
+  "page_furniture": {
+   "header": {
+    "text": "Journal of Layout Studies 3 (2026) 1-8",
+    "page": 1
+   },
+   "footer": {
+    "text": "1",
+    "page": 1
+   }
+  },
+  "counts": {
+   "blocks": 24,
+   "sections": 3,
+   "figures": 1,
+   "tables": 1,
+   "formulas": 1,
+   "references": 0
+  }
+ },
+ "verification": {
+  "checks": [
+   {
+    "id": "required_fields",
+    "passed": true,
+    "detail": "2/2 required fields filled"
+   },
+   {
+    "id": "contract_coverage",
+    "passed": true,
+    "detail": "contract fully read"
+   },
+   {
+    "id": "evidence_pages",
+    "passed": true,
+    "detail": "document pages 1..2"
+   },
+   {
+    "id": "quotes_verbatim",
+    "passed": true,
+    "detail": "every cited quote located on its page"
+   },
+   {
+    "id": "numbers_supported",
+    "passed": true,
+    "detail": "every number in an answer appears in its evidence"
+   },
+   {
+    "id": "table_cells",
+    "passed": true,
+    "detail": "table answers name an existing row/column/value"
+   },
+   {
+    "id": "missing_information",
+    "passed": true,
+    "detail": "absence claims record what was checked"
+   }
+  ],
+  "passed": 7,
+  "total": 7,
+  "failed_rules": {}
+ },
+ "github": {
+  "url": "https://github.com/wrunze325-dot/bohrium-pdf-reading-skill",
+  "source": "GITHUB_URL.txt"
+ },
+ "text": "# two_column.pdf\n- pages: 2 (read 2), sha256 `94b89ee850d7738f…`\n- backend: pymupdf; status: **ok**\n- layout: 2 column(s), body ≈ 9.5 pt\n\n## Content in reading order\n\n### Page 1\n\n# Reading Order Recovery in Two-Column Scientific PDFs\n<!-- block p.1 p.1 col=full bbox=[56.0,60.4,457.8,75.4] -->\n*A. Author, B. Author (Institute of Document Engineering)*\n<!-- block p.1 p.1 col=L bbox=[56.0,84.6,292.6,94.1] -->\n> Abstract. We study how a layout-aware reader restores column order in two-column papers and keeps every sentence anchored to the page and block it came from.\n<!-- block p.1 p.1 col=full bbox=[56.0,105.4,370.1,113.9] -->\n\n## 1  Introduction\n<!-- block p.1 p.1 col=L bbox=[56.0,141.5,132.4,152.5] -->\n\nTwo-column papers set text in narrow columns, so one paragraph is split across two frames. A stream-order reader glues right onto left, and turns two sentences into one line.\n<!-- block p.1 p.1 col=L bbox=[56.0,158.6,255.0,168.1] -->\n\nThe damage is silent: every word is there.\n<!-- block p.1 p.1 col=L bbox=[56.0,204.6,231.8,214.1] -->\n\n## 2  Method\n<!-- block p.1 p.1 col=L bbox=[56.0,281.5,107.3,292.5] -->\n\nWe group characters into lines by baseline, then find vertical gutters from line spans. Lines that cross a gutter become separators. The rest are sorted column by column.\n<!-- block p.1 p.1 col=L bbox=[56.0,298.6,237.6,308.1] -->\n\n**Table 1: Spliced lines and order accuracy.**\n<!-- block p.1 p.1 col=L bbox=[56.0,353.8,205.0,361.8] -->\n\n| Layout | Spliced | Order acc. |\n|---|---|---|\n| Two-column (stream order) | 5 | 0.61 |\n| Two-column + skill | 0 | 0.98 |\n| Single column (control) | 1 | 0.55 |\n<sub>table pages [1, 2], table-1</sub>\n<!-- block p.1 p.1 col=L bbox=[56.0,368.0,290.0,396.0] -->\n\nGutter detection alone is not enough: a title, a caption or a wide table breaks the page into bands that must be ordered separately. We segment first, then order inside each band. Every block keeps its page and bounding box.\n<!-- block p.1 p.1 col=R bbox=[305.0,158.6,488.8,168.1] -->\n\n**Figure 1: Bands split by a spanning title.**\n<!-- block p.1 p.1 col=R bbox=[305.0,261.8,446.8,269.8] -->\n\nJournal of Layout Studies 3 (2026) 1-8\n<!-- block p.1 p.1 col=L bbox=[56.0,26.2,183.6,33.7] -->\n\n<small>1 Funded by the Layout Foundation. Correspondence: a.author@example.org</small>\n<!-- block p.1 p.1 col=L bbox=[56.0,740.2,314.6,747.7] -->\n\n1\n<!-- block p.1 p.1 col=R bbox=[295.5,795.0,300.5,804.0] -->\n\n### Page 2\n\n## 3  Results and Discussion\n<!-- block p.2 p.2 col=full bbox=[223.1,62.7,371.9,74.7] -->\n\n**Table 1 (continued)**\n<!-- block p.2 p.2 col=L bbox=[56.0,90.2,120.6,97.7] -->\n\nThe stream reader splices five lines here, which is the common word-processor failure. Band segmentation removes every splice. The remaining cost is one pass over the spans.\n<!-- block p.2 p.2 col=L bbox=[56.0,142.6,229.7,152.1] -->\n\nEvidence is a page number plus a bounding box, so a reviewer can check the sentence in place. Table rows keep the header of their first page. Formulas keep number and script structure.\n<!-- block p.2 p.2 col=R bbox=[305.0,142.6,510.4,152.1] -->\n\n```\nS = αx^{2} + βy_{−1}  (2)\n```\n<!-- block p.2 p.2 col=R bbox=[305.0,205.8,363.9,217.4] -->\n\nJournal of Layout Studies 3 (2026) 1-8\n<!-- block p.2 p.2 col=L bbox=[56.0,26.2,183.6,33.7] -->\n\n2\n<!-- block p.2 p.2 col=R bbox=[295.5,795.0,300.5,804.0] -->\n\n## Figures (located, not interpreted)\n- p.1 1 bbox=[305.0, 261.8, 446.8, 269.8] (confidence 0.6) Figure 1: Bands split by a spanning title.\n",
+ "tables": null,
+ "answer": {
+  "value": "0.98",
+  "type": "table_cell",
+  "unit": "fraction",
+  "evidence": [
+   {
+    "page": 2,
+    "block_id": "p1-b10",
+    "quote": "Two-column + skill",
+    "bbox": [
+     56.0,
+     104.0,
+     290.0,
+     118.0
+    ],
+    "locator": "p.1 col=L bbox=[56.0,368.0,290.0,396.0]",
+    "matched_text": "Two-column + skill | 0 | 0.98",
+    "kind": "table_row",
+    "header": [
+     "Layout",
+     "Spliced",
+     "Order acc."
+    ],
+    "context": {
+     "kind": "table_row",
+     "basis": "header + matched row",
+     "header": [
+      "Layout",
+      "Spliced",
+      "Order acc."
+     ],
+     "sentence": "Layout | Spliced | Order acc.  ->  Two-column + skill | 0 | 0.98",
+     "before": null,
+     "after": null
+    },
+    "derivation": {
+     "method": "table_row_lookup",
+     "table": "table-1",
+     "row": "Two-column + skill",
+     "column": "Order acc.",
+     "row_text": "Two-column + skill | 0 | 0.98",
+     "block_id": "p1-b10",
+     "page": 2
+    }
+   }
+  ],
+  "locator": {
+   "table": "table-1",
+   "row": "Two-column + skill",
+   "column": "Order acc."
+  },
+  "filled_by": "agent",
+  "locator_resolved": {
+   "table": "table-1",
+   "row": "Two-column + skill",
+   "column": "Order acc.",
+   "header": [
+    "Layout",
+    "Spliced",
+    "Order acc."
+   ],
+   "value": "0.98",
+   "page": 2
+  }
+ },
+ "evidence": [
+  {
+   "field": "answer",
+   "page": 2,
+   "block_id": "p1-b10",
+   "quote": "Two-column + skill",
+   "bbox": [
+    56.0,
+    104.0,
+    290.0,
+    118.0
+   ],
+   "locator": "p.1 col=L bbox=[56.0,368.0,290.0,396.0]"
   }
  ]
 }
