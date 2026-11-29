@@ -212,19 +212,6 @@ def main():
         record(f'{tag}: result carries document_structure',
                counts.get('sections', 0) >= 1 and counts.get('blocks', 0) >= 5,
                f'counts={counts}')
-        ev0 = ((r5g['answers'].get('answer') or {}).get('evidence') or [{}])[0]
-        ctx = ev0.get('context') or {}
-        record(f'{tag}: evidence carries sentence context',
-               bool(ctx.get('sentence')) and bool(ctx.get('basis')),
-               f"context={ {k: ctx.get(k) for k in ('kind', 'basis')} }")
-        record(f'{tag}: evidence carries a derivation trail',
-               bool((ev0.get('derivation') or {}).get('method')),
-               f"derivation={ev0.get('derivation')}")
-        if exp.get('table_column'):
-            record(f'{tag}: table context keeps header and row',
-                   ctx.get('kind') == 'table_row' and exp['table_column'] in (ctx.get('sentence') or ''),
-                   f"sentence={ctx.get('sentence')}")
-
         ver = r5g.get('verification') or {}
         record(f'{tag}: result carries a 7-check verification report',
                ver.get('total') == 7 and ver.get('passed') == 7,

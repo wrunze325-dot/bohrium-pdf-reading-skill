@@ -21,8 +21,6 @@ from __future__ import annotations
 import re
 import unicodedata
 
-import po_context as PCX
-
 NUM_RE = re.compile(r'(?<![\w.])-?\d[\d,]*(?:\.\d+)?(?![\w.])')
 KINDS = ('no_such_object', 'not_reported', 'parse_failure')
 
@@ -171,17 +169,9 @@ def resolve_answer(amount, blocks_doc):
                 'quote': item.get('quote'),
                 'bbox': h['bbox'],
                 'locator': h['locator'],
-                'matched_text': h['text'],
+                'matched_text': h['text'][:400],
                 'kind': h['kind'],
             }
-            # sentence context + how the value was derived: derived here, never
-            # taken from the agent, so it cannot be fabricated
-            if h.get('kind') == 'table_row':
-                for tb in blocks_doc.get('tables') or []:
-                    if tb.get('id') == h.get('block_id'):
-                        ev['header'] = tb.get('header')
-                        break
-            PCX.enrich(ev, item.get('quote'), ans)
             ev_out.append(ev)
         else:
             ev_out.append({
