@@ -217,10 +217,13 @@ def main():
                ver.get('total') == 7 and ver.get('passed') == 7,
                f"passed={ver.get('passed')}/{ver.get('total')} failed={ver.get('failed_rules')}")
         root_answer = r5g.get('answer')
-        record(f'{tag}: contract field is mirrored at the result root',
-               bool(root_answer) and str((root_answer or {}).get('value')) ==
-               str((r5g['answers'].get('answer') or {}).get('value')),
-               f"root={type(root_answer).__name__} value={(root_answer or {}).get('value')!r}")
+        rich = r5g['answers'].get('answer') or {}
+        record(f'{tag}: contract field is mirrored at the root as a plain value',
+               bool(root_answer) and str(root_answer).startswith(str(rich.get('value'))),
+               f'root={root_answer!r}')
+        record(f'{tag}: answers_flat carries the plain values',
+               isinstance(r5g.get('answers_flat'), dict) and 'answer' in r5g['answers_flat'],
+               f"keys={list(r5g.get('answers_flat') or {})}")
 
         # --- falsification: wrong page ---
         r5w, _ = v5_apply_and_validate(case_path, result_path, blocks,

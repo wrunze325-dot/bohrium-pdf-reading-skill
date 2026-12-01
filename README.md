@@ -1,7 +1,5 @@
 # pdf-reading-order — 科研 PDF 阅读顺序与结构解析 Skill
 
-作品仓库：https://github.com/wrunze325-dot/bohrium-pdf-reading-skill
-
 一个可被 Agent 直接调用的 PDF 解析 Skill：把双栏 / 多栏 / 跨栏 / 跨页的科研 PDF 变成**顺序正确、结构清楚、
 每条都能回到原页核对**的结构化结果，并在读不出来的时候如实说明原因，而不是编一段"看起来像全文"的文字。
 
@@ -22,7 +20,7 @@ tests/make_fixtures.py    生成合成样本（双栏 / 单栏对照 / 扫描页
 tests/selftest.py         解析层对照：基线 vs Skill，输出 tests/selftest_report.md
 tests/test_cases.py       交付层三例对照 + 反例，输出 tests/runs/cases/report.json
 tests/reproduce_bug.py    复现 v4 的"status=ok 但答案为空"缺陷
-tests/cases/              三个本地案例（第 1 页作答 / 表格单元格 / 无表格且未报告）
+tests/cases/              6 个本地案例（第 1 页作答 / 表格单元格 / 无表格且未报告）
 tests/v4_vs_v5_report.md  三例的 v4/v5 对照表
 tests/fixtures/           真值与说明；PDF 由 make_fixtures.py 现场生成，不随包分发
 examples/                 最小输入、调用与示意输出（明确标注为示例）
@@ -137,7 +135,7 @@ python3 tests/make_fixtures.py && python3 tests/selftest.py
 ## 交付层自测：三个案例，v4 与 v5 同一批输入
 
 `tests/test_cases.py` 用同一批输入分别跑 v4（旧版）和 v5，产出一张对照表
-（`tests/v4_vs_v5_report.md`）；26/26 项检查通过。三道题与结果：
+（`tests/v4_vs_v5_report.md`）；45/45 项检查通过。三道题与结果：
 
 | # | 题目 | 预期 | v4 输出 | v5 输出 | v5 证据 |
 |---|---|---|---|---|---|

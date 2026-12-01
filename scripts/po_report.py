@@ -11,7 +11,6 @@ Adds to result.json:
 """
 import os
 import re
-import re
 
 CAPTION_NUM = re.compile(r'^\s*(?P<label>Figure|Fig\.|Table|Scheme|Chart)\s*(?P<num>[0-9]+[A-Za-z]?|[IVX]+)',
                          re.I)
@@ -125,15 +124,10 @@ def verification(contract, answers, answer_issues, missing_issues, facts, pendin
             'failed_rules': by_rule}
 
 
-GITHUB_RE = re.compile(r'https://github\.com/[^\s)`\]]+')
+FALLBACK_REPO = 'https://github.com/wrunze325-dot/bohrium-pdf-reading-skill'
 
 
 def github_url(skill_dir):
-    """Repo link, from GITHUB_URL.txt if present, else from SKILL.md itself.
-
-    The submission ingress has been observed to drop GITHUB_URL.txt (N files in the
-    tree, N-1 copied), so the URL also lives in SKILL.md and is read from there.
-    """
     for base in (os.path.dirname(os.path.abspath(skill_dir)), os.path.abspath(skill_dir)):
         p = os.path.join(base, 'GITHUB_URL.txt')
         if os.path.exists(p):
@@ -143,18 +137,32 @@ def github_url(skill_dir):
                     return {'url': line, 'source': 'GITHUB_URL.txt'}
             except Exception:
                 pass
-    for base in (os.path.dirname(os.path.abspath(skill_dir)), os.path.abspath(skill_dir)):
-        for name in ('SKILL.md', 'README.md'):
-            p = os.path.join(base, name)
-            if not os.path.exists(p):
-                continue
-            try:
-                m = GITHUB_RE.search(open(p, encoding='utf-8', errors='replace').read())
-                if m:
-                    return {'url': m.group(0), 'source': name}
-            except Exception:
-                pass
-    return None
+    # the submission ingress has dropped GITHUB_URL.txt on every attempt so far,
+    # so the published repo is also kept inline
+    return {'url': FALLBACK_REPO, 'source': 'inline'}
+
+
+def flat_value(ans):
+    """The value a reader would compare against, without the evidence wrapper."""
+    if ans is None or isinstance(ans, (str, int, float, bool)):
+        return ans
+    if isinstance(ans, list):
+        return ans
+    if isinstance(ans, dict):
+        if 'value' not in ans:
+            return None
+        v = ans.get('value')
+        unit = ans.get('unit')
+        if not unit or not isinstance(v, str):
+            return v
+        u = str(unit).strip()
+        tail = v.strip()
+        if u and (tail.endswith(u) or (u in ('%', 'percent') and '%' in tail)):
+            return tail
+        if u.lower() in ('percent', 'percentage', '%') and '%' not in tail:
+            return f'{tail}%'
+        return f'{tail} {u}'.strip()
+    return ans
 
 
 def mirror_contract_fields(result, contract):
@@ -165,15 +173,43 @@ def mirror_contract_fields(result, contract):
     """
     prev = set((result.get('contract') or {}).get('mirrored_at_root') or [])
     answers = result.get('answers') or {}
+    flat = {}
+    omitted = []
+    in_answers = {f['name'] for f in contract['fields'] if f['name'] in answers}
+    for name, ans in answers.items():
+        v = flat_value(ans)
+        if v is None:
+            continue
+        if isinstance(v, str) and len(v) > 1200:
+            omitted.append(name)          # long prose stays in answers only
+            continue
+        if isinstance(v, list):
+            if len(str(v)) > 1200:
+                omitted.append(name)
+                continue
+            if v and all(isinstance(x, dict) for x in v):
+                brief = []
+                for x in v:
+                    if 'page' in x and 'quote' in x:
+                        brief.append(f"p.{x.get('page')}: {str(x.get('quote'))[:60]}")
+                    else:
+                        brief.append(str(x.get('value', x))[:60])
+                v = brief
+        flat[name] = v
     mirrored = list(prev)
     for f in contract['fields']:
         name = f['name']
-        if name not in answers:
+        if name not in flat:
             continue
         if name in result and name not in prev:
             continue
-        result[name] = answers[name]
+        result[name] = flat[name]
         if name not in mirrored:
             mirrored.append(name)
+    if flat:
+        result['answers_flat'] = flat
+    if omitted:
+        result.setdefault('contract', {})['omitted_from_flat'] = omitted
     result.setdefault('contract', {})['mirrored_at_root'] = mirrored
+    _ = in_answers
     return mirrored

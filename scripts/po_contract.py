@@ -96,6 +96,11 @@ def parse_contract(case):
         fields.append({'name': name, 'required': bool(required), 'type': ftype,
                        'description': desc or '', 'role': _role(name, ftype, desc)})
 
+    # a JSON-Schema wrapper: descend into it instead of treating "type" and
+    # "properties" as field names
+    if isinstance(contract, dict) and isinstance(contract.get('schema'), dict):
+        contract = contract['schema']
+
     if isinstance(contract, dict) and isinstance(contract.get('properties'), dict):
         props = contract['properties']
         req = contract.get('required')
@@ -112,6 +117,7 @@ def parse_contract(case):
         elif req is not None:
             _warn(warnings, 'unrecognised_declaration',
                   f'"required" has unsupported shape {type(req).__name__}')
+        required_declared = isinstance(req, (list, dict))
         for name, spec in props.items():
             ftype, desc = _spec_fields(spec)
             if not _usable_name(name):
@@ -122,10 +128,23 @@ def parse_contract(case):
                 _warn(warnings, 'unrecognised_declaration',
                       f'property {name!r} has a spec that is neither object nor string')
                 ftype, desc = '', ''
-            add(name, name.strip() in req_names, ftype, desc, 'properties')
+            is_judgement = _role(name, ftype, desc) == 'judgement'
+            is_required = (name.strip() in req_names) if required_declared else is_judgement
+            add(name, is_required, ftype, desc, 'properties')
         for missing in sorted(req_names - {n.strip() for n in props}):
             _warn(warnings, 'required_without_property',
                   f'{missing!r} is required but not declared in properties', missing)
+    elif (isinstance(contract, dict) and contract
+          and all(isinstance(v, (dict, str)) for v in contract.values())
+          and not any(k in contract for k in ('type', 'properties', 'required', 'fields'))):
+        # {"answer": {...}, "evidence": {...}} — field name -> spec, no wrapper
+        for name, spec in contract.items():
+            if not _usable_name(name):
+                _warn(warnings, 'unrecognised_declaration',
+                      f'field name {name!r} cannot be used')
+                continue
+            ftype, desc = _spec_fields(spec)
+            add(name, True, ftype, desc, 'flat')
     else:
         raw_items = []
         if isinstance(contract, list):
