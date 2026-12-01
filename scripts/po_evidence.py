@@ -259,49 +259,20 @@ def _validate_table_cell(field, ans, blocks_doc, evidence):
     numbered = [t for t in tables if want and str(t.get('number')) == str(want)]
     pool = numbered or tables
     hit = None
-
-    def _hkey(s):
-        """Header key: punctuation, bracketed units and whitespace do not matter."""
-        s = norm(s)
-        s = re.sub(r'[\(\[（【].*?[\)\]）】]', ' ', s)
-        return re.sub(r'[^0-9a-z\u4e00-\u9fff]+', '', s)
-
-    def _num(s):
-        m = re.search(r'-?\d+(?:\.\d+)?', str(s))
-        return float(m.group(0)) if m else None
-
-    def _val_eq(a, b):
-        if norm(a) == norm(b):
-            return True
-        na, nb = _num(a), _num(b)
-        if na is not None and nb is not None and abs(na - nb) < 1e-6:
-            return True
-        return _hkey(str(a).replace('%', '')) == _hkey(str(b).replace('%', ''))
-
     for t in pool:
         header = [str(c) for c in (t.get('header') or [])]
-        ci = None
-        for i, h in enumerate(header):
-            if _hkey(h) == _hkey(col) or (_hkey(col) and _hkey(col) in _hkey(h)):
-                ci = i
-                break
+        try:
+            ci = header.index(col)
+        except ValueError:
+            ci = None
         for ri, r in enumerate(t.get('rows') or []):
             cells = [str(c) for c in r]
-            if not any(norm(c) == norm(row) or _hkey(c) == _hkey(row)
-                       for c in cells[:3]):
+            if norm(cells[0] if cells else '') != norm(row):
                 continue
-            if ci is None and len(cells) > 1:
-                # header not matched: accept a value that appears anywhere in the row
-                want_val = ans.get('value')
-                for i, c in enumerate(cells[1:], start=1):
-                    if _val_eq(c, want_val):
-                        ci = i
-                        break
-            if ci is not None and ci < len(cells) and _val_eq(cells[ci], ans.get('value')):
-                row_page = ((t.get('row_pages') or [])[ri] if ri < len(t.get('row_pages') or [])
-                            else t.get('page'))
+            if ci is not None and ci < len(cells) and norm(cells[ci]) == norm(ans.get('value')):
                 hit = {'table': t.get('number'), 'row': row, 'column': col,
-                       'value': cells[ci], 'page': row_page}
+                       'value': cells[ci], 'page': (t.get('row_pages') or [t.get('page')])[ri]
+                       if ri < len(t.get('row_pages') or []) else t.get('page')}
                 break
         if hit:
             break

@@ -139,14 +139,9 @@ def extract_document(path, logf=None):
                             rects.append([r.x0, r.y0, r.x1, r.y1])
                 except Exception:
                     rects = []
-                try:
-                    words = [[round(w[0], 1), round(w[1], 1), round(w[2], 1),
-                              round(w[3], 1), w[4]] for w in page.get_text('words')]
-                except Exception:
-                    words = []
                 doc['pages'].append({'width': rect.width, 'height': rect.height,
                                      'chars': chars, 'images': images, 'rects': rects,
-                                     'words': words, 'rotation': page.rotation})
+                                     'rotation': page.rotation})
             _ = fitz  # keep reference
             doc['_doc'] = pdf
             return doc

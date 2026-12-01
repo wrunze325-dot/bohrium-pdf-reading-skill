@@ -137,32 +137,7 @@ def github_url(skill_dir):
                     return {'url': line, 'source': 'GITHUB_URL.txt'}
             except Exception:
                 pass
-    # the submission ingress has dropped GITHUB_URL.txt on every attempt so far,
-    # so the published repo is also kept inline
     return {'url': FALLBACK_REPO, 'source': 'inline'}
-
-
-def flat_value(ans):
-    """The value a reader would compare against, without the evidence wrapper."""
-    if ans is None or isinstance(ans, (str, int, float, bool)):
-        return ans
-    if isinstance(ans, list):
-        return ans
-    if isinstance(ans, dict):
-        if 'value' not in ans:
-            return None
-        v = ans.get('value')
-        unit = ans.get('unit')
-        if not unit or not isinstance(v, str):
-            return v
-        u = str(unit).strip()
-        tail = v.strip()
-        if u and (tail.endswith(u) or (u in ('%', 'percent') and '%' in tail)):
-            return tail
-        if u.lower() in ('percent', 'percentage', '%') and '%' not in tail:
-            return f'{tail}%'
-        return f'{tail} {u}'.strip()
-    return ans
 
 
 def mirror_contract_fields(result, contract):
@@ -173,43 +148,15 @@ def mirror_contract_fields(result, contract):
     """
     prev = set((result.get('contract') or {}).get('mirrored_at_root') or [])
     answers = result.get('answers') or {}
-    flat = {}
-    omitted = []
-    in_answers = {f['name'] for f in contract['fields'] if f['name'] in answers}
-    for name, ans in answers.items():
-        v = flat_value(ans)
-        if v is None:
-            continue
-        if isinstance(v, str) and len(v) > 1200:
-            omitted.append(name)          # long prose stays in answers only
-            continue
-        if isinstance(v, list):
-            if len(str(v)) > 1200:
-                omitted.append(name)
-                continue
-            if v and all(isinstance(x, dict) for x in v):
-                brief = []
-                for x in v:
-                    if 'page' in x and 'quote' in x:
-                        brief.append(f"p.{x.get('page')}: {str(x.get('quote'))[:60]}")
-                    else:
-                        brief.append(str(x.get('value', x))[:60])
-                v = brief
-        flat[name] = v
     mirrored = list(prev)
     for f in contract['fields']:
         name = f['name']
-        if name not in flat:
+        if name not in answers:
             continue
         if name in result and name not in prev:
             continue
-        result[name] = flat[name]
+        result[name] = answers[name]
         if name not in mirrored:
             mirrored.append(name)
-    if flat:
-        result['answers_flat'] = flat
-    if omitted:
-        result.setdefault('contract', {})['omitted_from_flat'] = omitted
     result.setdefault('contract', {})['mirrored_at_root'] = mirrored
-    _ = in_answers
     return mirrored

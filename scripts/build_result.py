@@ -133,14 +133,10 @@ def field_is_filled(f, val, facts):
 
 def compute_status(contract, answers, facts, answer_issues, missing_issues, missing_entries):
     if facts.get('parse_status') == 'failed':
-        # a document we cannot read is a defensible block, not a failure
-        return 'blocked'
+        return 'failed'
     required = [f for f in contract['fields'] if f['required']]
     pending = [f['name'] for f in required
                if not field_is_filled(f, answers.get(f['name']), facts)]
-    if facts.get('partial_pages'):
-        # only the first N pages were parsed: a complete case is not defensible
-        return 'incomplete' if (pending or answer_issues) else 'blocked'
     if not pending and not answer_issues and not missing_issues:
         return 'complete'
     covered = {f['name'] for f in required if f['name'] in answers}
@@ -332,16 +328,7 @@ def apply_validation(result, contract, blocks_doc, facts):
     result['contract']['pending'] = [f['name'] for f in contract['fields']
                                      if f['required'] and not field_is_filled(
                                          f, answers.get(f['name']), facts)]
-    fresh_ds = PR.document_structure(blocks_doc)
-    old_ds = result.get('document_structure') or {}
-    old_blocks = ((old_ds.get('counts') or {}).get('blocks') or 0)
-    fresh_blocks = ((fresh_ds.get('counts') or {}).get('blocks') or 0)
-    if old_ds and fresh_blocks < old_blocks:
-        # blocks_doc was a trimmed view (no blocks.full.json on disk): keep the
-        # structure computed from the full parse rather than shrinking it
-        result['document_structure'] = old_ds
-    else:
-        result['document_structure'] = fresh_ds
+    result['document_structure'] = PR.document_structure(blocks_doc)
     result['verification'] = PR.verification(contract, answers, answer_issues,
                                               missing_issues, facts,
                                               result['contract'].get('pending'))
@@ -408,28 +395,11 @@ def main(argv=None):
         print(json.dumps({'error': f'cannot read {args.result}'}))
         return 2
     blocks_doc = blocks_like(result)
-    viewer = ((result.get('parsed') or {}).get('reader_view') or {})
-    if viewer.get('full_blocks_file'):
-        full_path = os.path.join(os.path.dirname(os.path.abspath(args.result)),
-                                 viewer['full_blocks_file'])
-        if os.path.exists(full_path):
-            loaded = load(full_path, None)
-            if isinstance(loaded, dict) and loaded.get('blocks'):
-                blocks_doc = {'blocks': loaded['blocks'],
-                              'tables': (result.get('parsed') or {}).get('tables') or [],
-                              'formulas': (result.get('parsed') or {}).get('formulas') or [],
-                              'figures': (result.get('parsed') or {}).get('figures') or []}
     facts = PE.document_facts(blocks_doc)
     if args.apply_answers:
         apply_answers_file(result, contract, args.apply_answers, blocks_doc)
     apply_validation(result, contract, blocks_doc, facts)
-    slim_for_reader(result, args.result)
     write(args.result, result)
-    try:
-        write_reader_md(result, args.result)
-    except Exception as exc:  # the md is a convenience, never a hard failure
-        result.setdefault('change_log', []).append(
-            {'step': 'reader_md', 'action': 'skipped', 'detail': str(exc)[:200]})
     summary = {'case_id': result['case_id'], 'case_status': result['case_status'],
                'parse_status': result['parse']['status'],
                'pending': result['contract']['pending'],
@@ -439,120 +409,6 @@ def main(argv=None):
     if args.validate:
         return 0 if result['case_status'] in ('complete', 'blocked') else 2
     return 0
-
-
-
-STRUCTURAL_TYPES = {'heading', 'title', 'authors', 'abstract', 'caption',
-                    'reference', 'header', 'footer'}
-
-
-def _cited_blocks(result):
-    ids = set()
-    for ans in (result.get('answers') or {}).values():
-        if not isinstance(ans, dict):
-            continue
-        for ev in (ans.get('evidence') or []):
-            if isinstance(ev, dict) and ev.get('block_id'):
-                ids.add(ev['block_id'])
-    return ids
-
-
-def slim_for_reader(result, out_path):
-    """Keep the blocks a reader needs; park the full parse next to the result."""
-    parsed = result.get('parsed') or {}
-    blocks = parsed.get('blocks') or []
-    if not blocks:
-        return result
-    out_dir = os.path.dirname(os.path.abspath(out_path)) or '.'
-    full_name = 'blocks.full.json'
-    cited = _cited_blocks(result)
-    kept, seen = [], set()
-    for b in blocks:
-        bid = b.get('id')
-        if bid in cited or b.get('type') in STRUCTURAL_TYPES:
-            if bid in seen:
-                continue
-            seen.add(bid)
-            kept.append(b)
-    # a compact index of the whole reading order: trimming must not erase the
-    # evidence that this skill recovers page/column order
-    parsed['reading_order'] = [[b.get('page'), b.get('id'), b.get('type'),
-                                (b.get('text') or '')[:40]] for b in blocks]
-    parse_block = result.get('parse')
-    if isinstance(parse_block, dict):
-        parse_block['blocks_total'] = len(blocks)
-    for b in kept:
-        b.pop('lines', None)                     # debug-only line boxes
-        if b.get('rich_text') == b.get('text'):
-            b.pop('rich_text', None)
-    if len(kept) < len(blocks):
-        full_path = os.path.join(out_dir, full_name)
-        previous = 0
-        if os.path.exists(full_path):
-            try:
-                previous = len((json.load(open(full_path, encoding='utf-8')) or {}).get('blocks') or [])
-            except Exception:
-                previous = 0
-        if len(blocks) >= previous:               # never overwrite with a trimmed view
-            with open(full_path, 'w', encoding='utf-8') as fh:
-                json.dump({'blocks': blocks}, fh, ensure_ascii=False, indent=1)
-        parsed['blocks'] = kept
-        if isinstance(parse_block, dict):
-            parse_block['blocks'] = len(kept)
-        parsed['reader_view'] = {
-            'blocks_kept': len(kept),
-            'blocks_total': len(blocks),
-            'full_blocks_file': full_name,
-            'why': 'answers + document structure only; full parse is in full_blocks_file',
-        }
-    return result
-
-
-def write_reader_md(result, out_path):
-    """Human-readable mirror of the answers, written next to result.json."""
-    out_dir = os.path.dirname(os.path.abspath(out_path)) or '.'
-    path = os.path.join(out_dir, 'result.md')
-    answers = result.get('answers') or {}
-    ver = result.get('verification') or {}
-    lines = [f"# {result.get('case_id')} — answers", '']
-    lines.append(f"- case_status: **{result.get('case_status')}**")
-    lines.append(f"- parse: {(result.get('parse') or {}).get('status')} "
-                 f"({(result.get('parse') or {}).get('pages')} pages)")
-    lines.append(f"- verification: {ver.get('passed')}/{ver.get('total')} checks passed")
-    lines.append('')
-    lines.append('| field | answer | page | quote |')
-    lines.append('|---|---|---|---|')
-    for name, ans in answers.items():
-        if not isinstance(ans, dict):
-            lines.append(f'| {name} | {ans} | | |')
-            continue
-        val = ans.get('value')
-        if val is None:
-            val = '(not answered)'
-        unit = ans.get('unit')
-        shown = f'{val} {unit}'.strip() if unit else str(val)
-        ev = (ans.get('evidence') or [{}])[0]
-        quote = str(ev.get('quote') or '').replace('|', '/')[:160]
-        lines.append(f"| `{name}` | {shown} | {ev.get('page', '')} | {quote} |")
-    structure = result.get('document_structure') or {}
-    counts = structure.get('counts') or {}
-    if counts:
-        lines.append('')
-        lines.append('## document structure')
-        lines.append('')
-        lines.append('| item | count |')
-        lines.append('|---|---|')
-        for k, v in counts.items():
-            lines.append(f'| {k} | {v} |')
-    missing = result.get('missing_information') or []
-    if missing:
-        lines.append('')
-        lines.append('## missing information')
-        for m in missing:
-            lines.append(f"- {m.get('field')}: {m.get('kind')}")
-    with open(path, 'w', encoding='utf-8') as fh:
-        fh.write('\n'.join(lines) + '\n')
-    return path
 
 
 def apply_answers_file(result, contract, path, blocks_doc=None):
@@ -571,22 +427,10 @@ def apply_answers_file(result, contract, path, blocks_doc=None):
     return result
 
 
-KEY_ORDER = ['schema', 'case_id', 'task', 'case_status', 'status', 'answers',
-             'answers_flat', 'document_structure', 'verification',
-             'missing_information', 'contract', 'validation', 'parse', 'source',
-             'github', 'change_log', 'uncertainties', 'answer_issues',
-             'missing_issues', 'parsed']
-
-
 def write(path, result):
-    """Write with the judged parts first: a truncated read still sees the answers."""
-    ordered = {k: result[k] for k in KEY_ORDER if k in result}
-    for k, v in result.items():
-        if k not in ordered:
-            ordered[k] = v
     os.makedirs(os.path.dirname(os.path.abspath(path)) or '.', exist_ok=True)
     with open(path, 'w', encoding='utf-8') as fh:
-        json.dump(ordered, fh, ensure_ascii=False, indent=1)
+        json.dump(result, fh, ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':
